@@ -5,11 +5,10 @@
 
 set -euo pipefail
 
-# Базовые имена четырех независимых групп.
-WS_INTERESTING="interesting"
-WS_HACKING="hacking"
-WS_MAIN="main"
-WS_OTHER="other"
+# Базовые имена трех независимых групп (p — personal, n — nerd, u — usual).
+WS_PERSONAL="personal"
+WS_NERD="nerd"
+WS_USUAL="usual"
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 if [ "$(basename -- "$0")" = .aerospace-render.sh ]; then
@@ -20,7 +19,7 @@ fi
 TARGET="$HOME/.aerospace.toml"
 WS_SCRIPT="$HOME/.aerospace-ws.sh"
 
-names=("$WS_INTERESTING" "$WS_HACKING" "$WS_MAIN" "$WS_OTHER")
+names=("$WS_PERSONAL" "$WS_NERD" "$WS_USUAL")
 
 # Имена попадают в sed и в аргументы помощника — без пробелов и спецсимволов
 for name in "${names[@]}"; do
@@ -80,11 +79,9 @@ number='[1-9][0-9]*'
 pattern="^(left=$number right=$number|top=$number bottom=$number|single=$number)( mac=$number)?$"
 [[ "$layout" =~ $pattern || "$layout" =~ ^mac=$number$ ]] || { echo "Некорректная расстановка: $layout" >&2; exit 2; }
 
-first_key=left second_key=right first_suffix=
+first_key=left second_key=right
 case "$layout" in
-    top=*) first_key=top; second_key=bottom; first_suffix=-top ;;
-    left=*) first_suffix=-left ;;
-    mac=*) first_suffix=-mac ;;
+    top=*) first_key=top; second_key=bottom ;;
 esac
 persistent= assignments= seen=' '
 for item in $layout; do
@@ -95,7 +92,7 @@ for item in $layout; do
     for base in "${names[@]}"; do
         ws=$base
         [ "$side" = single ] || ws="$base-$side"
-        [ "$side" = mac ] || persistent+="${persistent:+, }\"$ws\""
+        persistent+="${persistent:+, }\"$ws\""
         assignments+="  \"$ws\" = $monitor"$'\n'
     done
 done
@@ -103,13 +100,11 @@ done
 tmp=$(mktemp "${TARGET}.tmp.XXXXXX")
 trap 'rm -f -- "$tmp"' EXIT
 sed \
-    -e "s/__WS_INTERESTING__/$WS_INTERESTING/g" \
-    -e "s/__WS_HACKING__/$WS_HACKING/g" \
-    -e "s/__WS_MAIN__/$WS_MAIN/g" \
-    -e "s/__WS_OTHER__/$WS_OTHER/g" \
+    -e "s/__WS_PERSONAL__/$WS_PERSONAL/g" \
+    -e "s/__WS_NERD__/$WS_NERD/g" \
+    -e "s/__WS_USUAL__/$WS_USUAL/g" \
     -e "s/__WS_FIRST_KEY__/$first_key/g" \
     -e "s/__WS_SECOND_KEY__/$second_key/g" \
-    -e "s/__WS_FIRST_SUFFIX__/$first_suffix/g" \
     -e "s/__WS_PERSISTENT__/$persistent/g" \
     "$TEMPLATE" | WS_ASSIGNMENTS="$assignments" awk '
         $0 == "__WS_ASSIGNMENTS__" { printf "%s", ENVIRON["WS_ASSIGNMENTS"]; next }

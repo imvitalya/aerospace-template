@@ -1,5 +1,5 @@
 #!/bin/bash
-# Сериализуем хоткеи, установку и callbacks тем же lockf, что и у предыдущей версии.
+# Сериализуем хоткеи, установку и callbacks через lockf.
 set -euo pipefail
 export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
 dir=$(cd -- "$(dirname -- "$0")" && pwd)
