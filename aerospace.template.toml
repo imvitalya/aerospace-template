@@ -36,7 +36,7 @@ on-window-detected = [
     { if = 'true', run = 'layout floating' },
 ]
 
-on-mode-changed = []
+on-mode-changed = ""
 focus-follows-mouse.enabled = false
 key-mapping.preset = 'qwerty'
 
